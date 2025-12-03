@@ -1,4 +1,5 @@
 ﻿using SimpleApi.Application.Dto;
+using SimpleApi.Application.Exceptions;
 using SimpleApi.Application.Services.Interfaces;
 using SimpleApi.Domain.Entities;
 using SimpleApi.Domain.Interfaces;
@@ -31,6 +32,11 @@ public class BookService : IBookService
     public async Task<BookDto> GetBookByIdAsync(int id, CancellationToken cancellationToken)
     {
         var book = await _repository.GetFirstAsync(x => x.Id == id, cancellationToken);
+        
+        if (book is null)
+        {
+            throw new NotFoundException("Requested book was not found");
+        }
         
         return MapToBookDto(book);
     }

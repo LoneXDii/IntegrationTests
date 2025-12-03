@@ -1,4 +1,5 @@
 ﻿using SimpleApi.Application.Dto;
+using SimpleApi.Application.Exceptions;
 using SimpleApi.Application.Services.Interfaces;
 using SimpleApi.Domain.Entities;
 using SimpleApi.Domain.Interfaces;
@@ -24,6 +25,11 @@ internal class AuthorService : IAuthorService
     public async Task<AuthorDto?> GetAuthorByIdAsync(int id, CancellationToken cancellationToken)
     {
         var author = await _repository.GetFirstAsync(x => x.Id == id, cancellationToken);
+
+        if (author is null)
+        {
+            throw new NotFoundException("Requested author was not found");
+        }
         
         return MapToAuthorDto(author);
     }

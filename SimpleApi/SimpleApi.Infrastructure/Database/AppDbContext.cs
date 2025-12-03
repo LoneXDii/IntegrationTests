@@ -11,4 +11,9 @@ internal class AppDbContext : DbContext, IDbContext
     
     public DbSet<Book> Books { get; set; }
     public DbSet<Author> Authors { get; set; }
+    
+    public void ApplyMigrations()
+    {
+        Database.Migrate();
+    }
 }

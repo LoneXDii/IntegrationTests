@@ -9,4 +9,5 @@ public interface IDbContext
     DbSet<Author> Authors { get; set; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     DbSet<T> Set<T>() where T : class;
+    void ApplyMigrations();
 }
