@@ -8,30 +8,34 @@ namespace SimpleApi.Application.Services.Implementations;
 
 public class BookService : IBookService
 {
-    private readonly IRepository<Book> _repository;
+    private readonly IRepository<Book> _bookRepository;
+    private readonly IRepository<Author> _authorRepository;
 
-    public BookService(IRepository<Book> repository)
+    public BookService(
+        IRepository<Book> bookRepository,
+        IRepository<Author> authorRepository)
     {
-        _repository = repository;
+        _bookRepository = bookRepository;
+        _authorRepository = authorRepository;
     }
 
     public async Task<List<BookDto>> GetAllBooksAsync(CancellationToken cancellationToken)
     {
-        var books = await _repository.GetAllAsync(cancellationToken);
+        var books = await _bookRepository.GetAllAsync(cancellationToken);
 
-        return books.Select(MapToBookDto).ToList()!;
+        return books.Select(MapToBookDto).ToList();
     }
 
     public async Task<List<BookDto>> GetAllBooksByAuthorIdAsync(int authorId, CancellationToken cancellationToken)
     {
-        var books = await _repository.FilterAsync(b => b.AuthorId == authorId, cancellationToken);
+        var books = await _bookRepository.FilterAsync(b => b.AuthorId == authorId, cancellationToken);
 
-        return books.Select(MapToBookDto).ToList()!;
+        return books.Select(MapToBookDto).ToList();
     }
 
     public async Task<BookDto> GetBookByIdAsync(int id, CancellationToken cancellationToken)
     {
-        var book = await _repository.GetFirstAsync(x => x.Id == id, cancellationToken);
+        var book = await _bookRepository.GetFirstAsync(x => x.Id == id, cancellationToken);
         
         if (book is null)
         {
@@ -43,6 +47,13 @@ public class BookService : IBookService
 
     public async Task<int> CreateBookAsync(BookDto bookDto, CancellationToken cancellationToken)
     {
+        var isAuthorExist = await _authorRepository.AnyAsync(x => x.Id == bookDto.AuthorId, cancellationToken);
+
+        if (!isAuthorExist)
+        {
+            throw new BadRequestException("Requested author not exist");
+        }
+        
         var book = new Book
         {
             Id = bookDto.Id,
@@ -52,13 +63,27 @@ public class BookService : IBookService
             Isbn = bookDto.Isbn,
         };
         
-        var bookEntity = await _repository.AddAsync(book, cancellationToken);
+        var bookEntity = await _bookRepository.AddAsync(book, cancellationToken);
         
         return bookEntity.Id;
     }
 
     public async Task UpdateBookAsync(BookDto bookDto, CancellationToken cancellationToken)
     {
+        var isBookExist = await _bookRepository.AnyAsync(a => a.Id == bookDto.Id, cancellationToken);
+
+        if (!isBookExist)
+        {
+            throw new NotFoundException("Requested book was not found");
+        }
+        
+        var isAuthorExist = await _authorRepository.AnyAsync(x => x.Id == bookDto.AuthorId, cancellationToken);
+
+        if (!isAuthorExist)
+        {
+            throw new BadRequestException("Requested author not exist");
+        }
+        
         var book = new Book
         {
             Id = bookDto.Id,
@@ -68,26 +93,21 @@ public class BookService : IBookService
             Isbn = bookDto.Isbn,
         };
         
-        await _repository.UpdateAsync(book, cancellationToken);
+        await _bookRepository.UpdateAsync(book, cancellationToken);
     }
 
     public async Task DeleteBookAsync(int id, CancellationToken cancellationToken)
     {
-        var book = await _repository.GetFirstAsync(b => b.Id == id, cancellationToken);
+        var book = await _bookRepository.GetFirstAsync(b => b.Id == id, cancellationToken);
 
         if (book is not null)
         {
-            await _repository.DeleteAsync(book, cancellationToken);
+            await _bookRepository.DeleteAsync(book, cancellationToken);
         }
     }
 
-    private BookDto? MapToBookDto(Book? book)
+    private BookDto MapToBookDto(Book book)
     {
-        if (book is null)
-        {
-            return null;
-        }
-        
         return new BookDto
         {
             Id = book.Id,

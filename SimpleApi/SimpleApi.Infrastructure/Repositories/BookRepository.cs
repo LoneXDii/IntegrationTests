@@ -57,4 +57,9 @@ public class BookRepository : IRepository<Book>
         _dbSet.Remove(entity);
         return _dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    public Task<bool> AnyAsync(Expression<Func<Book, bool>> predicate, CancellationToken cancellationToken)
+    {
+        return _dbSet.AnyAsync(predicate, cancellationToken);
+    }
 }

@@ -19,7 +19,7 @@ internal class AuthorService : IAuthorService
     {
         var authors = await _repository.GetAllAsync(cancellationToken);
 
-        return authors.Select(MapToAuthorDto).ToList()!;
+        return authors.Select(MapToAuthorDto).ToList();
     }
 
     public async Task<AuthorDto?> GetAuthorByIdAsync(int id, CancellationToken cancellationToken)
@@ -49,6 +49,13 @@ internal class AuthorService : IAuthorService
 
     public async Task UpdateAuthorAsync(AuthorDto authorDto, CancellationToken cancellationToken)
     {
+        var isAuthorExist = await _repository.AnyAsync(a => a.Id == authorDto.Id, cancellationToken);
+
+        if (!isAuthorExist)
+        {
+            throw new NotFoundException("Requested author was not found");
+        }
+        
         var author = new Author
         {
             Id = authorDto.Id,
@@ -69,13 +76,8 @@ internal class AuthorService : IAuthorService
         }
     }
 
-    private AuthorDto? MapToAuthorDto(Author? author)
+    private AuthorDto MapToAuthorDto(Author author)
     {
-        if (author is null)
-        {
-            return null;
-        }
-        
         return new AuthorDto
         {
             Id = author.Id,

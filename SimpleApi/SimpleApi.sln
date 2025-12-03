@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleApi.Domain", "SimpleA
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleApi.Infrastructure", "SimpleApi.Infrastructure\SimpleApi.Infrastructure.csproj", "{6E5BD561-7758-4225-BDF8-EB65645DADAD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleApi.IntegrationTests", "SimpleApi.IntegrationTests\SimpleApi.IntegrationTests.csproj", "{D9DA2557-4491-4C95-B902-F30EBD87CA0F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{6E5BD561-7758-4225-BDF8-EB65645DADAD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6E5BD561-7758-4225-BDF8-EB65645DADAD}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6E5BD561-7758-4225-BDF8-EB65645DADAD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D9DA2557-4491-4C95-B902-F30EBD87CA0F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D9DA2557-4491-4C95-B902-F30EBD87CA0F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D9DA2557-4491-4C95-B902-F30EBD87CA0F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D9DA2557-4491-4C95-B902-F30EBD87CA0F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

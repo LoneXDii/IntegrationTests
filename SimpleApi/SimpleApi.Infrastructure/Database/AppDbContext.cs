@@ -12,8 +12,8 @@ internal class AppDbContext : DbContext, IDbContext
     public DbSet<Book> Books { get; set; }
     public DbSet<Author> Authors { get; set; }
     
-    public void ApplyMigrations()
+    public Task ApplyMigrationsAsync(CancellationToken cancellationToken = default)
     {
-        Database.Migrate();
+        return Database.MigrateAsync(cancellationToken);
     }
 }
